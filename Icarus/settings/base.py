@@ -127,6 +127,7 @@ INSTALLED_APPS = [
     "the_librarian",
     "backups",
     "glossary",
+    "access_control",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
     "wagtail.contrib.settings",

@@ -197,7 +197,10 @@
             };
         }
 
-        // Initialize WebSocket connection
-        connectWebSocket();
+        // Only people who moderate comments get these alerts. For anyone
+        // else the server refuses the connection, so don't keep retrying.
+        fetch("/kalapila/admin/notifications/")
+            .then(res => { if (res.status !== 403) connectWebSocket(); })
+            .catch(() => connectWebSocket());
     });
 })();

@@ -13,13 +13,17 @@ from django.core.exceptions import PermissionDenied
 
 
 def may_read_archive(user):
-    """Active subscribers, staff and superusers."""
+    """
+    Active subscribers, and anyone with "Read the full archive without a
+    subscription" (Settings -> Groups); superusers always.
+    """
+    from home.permissions import can_read_full_archive
+
     if not getattr(user, "is_authenticated", False):
         return False
     return bool(
-        user.is_staff
-        or user.is_superuser
-        or getattr(user, "is_subscribed", False)
+        getattr(user, "is_subscribed", False)
+        or can_read_full_archive(user)
     )
 
 

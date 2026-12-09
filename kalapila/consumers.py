@@ -1,11 +1,14 @@
 import json
+from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+
+from home.permissions import can_moderate_comments
 
 
 def staff_notification_group(user_id):
     """
-    Each staff member listens on their own group. With one shared group,
-    every comment was broadcast once per staff member to everyone, so each
+    Each moderator listens on their own group. With one shared group,
+    every comment was broadcast once per moderator to everyone, so each
     admin got N copies of every toast (one per colleague).
     """
     return f"admin_notifications_{user_id}"
@@ -14,7 +17,7 @@ def staff_notification_group(user_id):
 class AdminNotificationConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
-        if user.is_authenticated and user.is_staff:
+        if await database_sync_to_async(can_moderate_comments)(user):
             self.group_name = staff_notification_group(user.pk)
             await self.channel_layer.group_add(
                 self.group_name,

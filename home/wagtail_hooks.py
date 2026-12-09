@@ -18,7 +18,7 @@ from wagtail.admin.userbar import AddPageItem, AdminItem, ExplorePageItem
 from wagtail.admin.menu import MenuItem
 
 from home import trial
-from home.permissions import can_view_analytics, can_view_audit_log
+from home.permissions import admin_users, can_arrange_homepage, can_view_analytics, can_view_audit_log
 
 from auditlog import get_logentry_model
 
@@ -170,12 +170,8 @@ def audit_log_list(request):
             'more_count':      len(extra_changes),
         })
 
-    staff_users = (
-        get_user_model().objects
-        .filter(Q(is_staff=True) | Q(is_superuser=True) | Q(groups__name__in=['Editors', 'Moderators']))
-        .distinct()
-        .order_by('name')
-    )
+    # Everyone who can sign in to the admin, whichever group gives them that.
+    staff_users = admin_users().order_by('name')
     distinct_models = (
         LogEntry.objects
         .select_related('content_type')
@@ -1254,21 +1250,19 @@ def register_admin_report_permissions():
 
 class _HomepageLayoutMenuItem(MenuItem):
     """
-    Only shown to users who may actually edit the homepage.
+    Only shown to users who may arrange the homepage.
 
     Follows the same shape as the_librarian's _SuperuserOnlyMenuItem — a
-    sidebar link that leads to a 403 is worse than no link — but gates on
-    Wagtail's page permissions rather than a hardcoded group name, since
-    editing the layout is editing the page.
+    sidebar link that leads to a 403 is worse than no link.  The gate is the
+    "Arrange the homepage" ability in Settings -> Groups.
     """
 
     def is_shown(self, request):
         from home.models import HomePage
 
-        page = HomePage.objects.live().first() or HomePage.objects.first()
-        if page is None:
+        if not HomePage.objects.exists():
             return False
-        return page.permissions_for_user(request.user).can_edit()
+        return can_arrange_homepage(request.user)
 
 
 @hooks.register('register_admin_menu_item')

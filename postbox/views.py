@@ -1,4 +1,3 @@
-from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponseForbidden
@@ -8,11 +7,10 @@ from django.utils.translation import gettext_lazy as _
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 
+from home.permissions import POSTBOX_PERMISSION, can_handle_postbox, users_with_permission
 from home.theme import themed_template
 from .forms import PostboxForm
 from .models import Postbox, PostboxNotification, PostboxNotificationPreference
-
-User = get_user_model()
 
 
 # ── Public postbox page ──────────────────────────────────────────────────
@@ -56,8 +54,11 @@ def postbox_page(request):
 # ── Internal helper: send WS + create notification rows ──────────────────
 
 def _notify_staff(postbox):
-    """Create PostboxNotification rows and push WebSocket toasts to staff."""
-    staff_users = User.objects.filter(is_staff=True)
+    """
+    Create PostboxNotification rows and push WebSocket toasts to whoever
+    handles the postbox ("Postbox" in Settings -> Groups, and superusers).
+    """
+    staff_users = users_with_permission(POSTBOX_PERMISSION)
     opted_out   = PostboxNotificationPreference.objects.filter(
         receive_notifications=False
     ).values_list('user_id', flat=True)
@@ -97,7 +98,7 @@ def _notify_staff(postbox):
 
 def postbox_admin_notifications(request):
     """Polled on WebSocket connect to surface any missed notifications."""
-    if not (request.user.is_authenticated and request.user.is_staff):
+    if not can_handle_postbox(request.user):
         return HttpResponseForbidden()
 
     notifications = PostboxNotification.objects.filter(
@@ -118,7 +119,7 @@ def postbox_admin_notifications(request):
 @login_required
 @require_POST
 def mark_postbox_notification_read(request, pk):
-    if not request.user.is_staff:
+    if not can_handle_postbox(request.user):
         return HttpResponseForbidden()
     try:
         notif = PostboxNotification.objects.get(pk=pk, user=request.user)

@@ -98,15 +98,22 @@ def _site_setting(request):
 
 def _handle_preview(request, theme):
     """
-    Apply (and remember) a staff member's theme preview.
+    Apply (and remember) a theme preview.
 
-    Only staff can preview: an ordinary reader adding ?theme_preview=print
-    gets the site's real theme, so the preview can't leak into links shared
-    with the public.
+    Only people who may change this site's theme ("Site theme" in
+    Settings -> Groups) can preview: an ordinary reader adding
+    ?theme_preview=print gets the site's real theme, so the preview can't
+    leak into links shared with the public.
     """
+    from wagtail.models import Site
+
+    from home.permissions import can_preview_themes
+
     user = getattr(request, 'user', None)
     session = getattr(request, 'session', None)
-    if session is None or user is None or not user.is_authenticated or not user.is_staff:
+    if session is None or user is None or not user.is_authenticated:
+        return theme, False
+    if not can_preview_themes(user, Site.find_for_request(request)):
         return theme, False
 
     asked = request.GET.get(PREVIEW_PARAM)

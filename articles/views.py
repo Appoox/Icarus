@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.db.models import F
+from home.permissions import can_use_admin
 from home.theme import themed_template
 from .models import Article
 
@@ -11,8 +12,8 @@ def track_read_fully(request):
     except ValueError:
         return JsonResponse({'status': 'error', 'message': 'Missing or invalid article_id'}, status=400)
 
-    # Analytics: Only count if NOT staff/superuser
-    if not (request.user.is_superuser or request.user.is_staff):
+    # Analytics: people who can sign in to the admin aren't counted.
+    if not can_use_admin(request.user):
         read_articles = request.session.get('read_articles_fully', [])
         
         if article_id not in read_articles:

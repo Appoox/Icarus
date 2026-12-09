@@ -10,6 +10,7 @@ from wagtail.models import Page
 from wagtail.snippets.views.snippets import SnippetViewSet, IndexView
 from wagtail.admin.ui.tables import Column, BooleanColumn
 from wagtail.admin.widgets import HeaderButton
+from home.permissions import can_moderate_comments
 from .models import Comment, CommentNotificationPreference
 from reader.models import ReaderUser
 from django.utils.translation import gettext as _
@@ -98,7 +99,7 @@ class CommentFilterSet(django_filters.FilterSet):
 # 1. Custom URL/View for toggling notification preferences
 @require_POST
 def toggle_notifications_view(request):
-    if not request.user.is_authenticated or not request.user.is_staff:
+    if not can_moderate_comments(request.user):
         return redirect('/admin/')
     
     pref, created = CommentNotificationPreference.objects.get_or_create(user=request.user)
@@ -133,7 +134,7 @@ class CommentIndexView(IndexView):
 
     def get_header_buttons(self):
         buttons = super().get_header_buttons()
-        if self.request.user.is_authenticated:
+        if can_moderate_comments(self.request.user):
             pref, created = CommentNotificationPreference.objects.get_or_create(user=self.request.user)
             label = 'Mute Email Notifications' if pref.receive_notifications else 'Unmute Email Notifications'
             icon = 'mail'

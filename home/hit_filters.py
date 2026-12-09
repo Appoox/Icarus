@@ -8,12 +8,14 @@ can't catch them (it's trivially spoofed), so this gate adds the one strong
 offline signal — the client IP's network type. Real readers browse from
 residential / mobile ISPs; scanners come from cloud / hosting networks.
 
-``is_countable_human(request)`` returns False when the visitor is staff, a known
-bot by UA (``home.ua_utils``), or on a datacenter IP (``home.geoip_utils``). It
-degrades safely: if the ASN database isn't installed, ``is_datacenter_ip``
-returns False and counting behaves exactly as before.
+``is_countable_human(request)`` returns False when the visitor can sign in to
+the admin, is a known bot by UA (``home.ua_utils``), or is on a datacenter IP
+(``home.geoip_utils``). It degrades safely: if the ASN database isn't
+installed, ``is_datacenter_ip`` returns False and counting behaves exactly as
+before.
 """
 from home import ua_utils, geoip_utils
+from home.permissions import can_use_admin
 
 
 def client_ip(request):
@@ -29,13 +31,13 @@ def client_ip(request):
 def is_countable_human(request):
     """True only for a page view that should increment the hit count.
 
-    False for staff/superusers, any User-Agent that classifies as a bot (search,
-    AI, scraper, social, feed) or is empty/unknown, and any client on a
-    datacenter / hosting network. Never raises.
+    False for anyone who can sign in to the admin (and superusers), any
+    User-Agent that classifies as a bot (search, AI, scraper, social, feed)
+    or is empty/unknown, and any client on a datacenter / hosting network.
+    Never raises.
     """
     user = getattr(request, "user", None)
-    if user is not None and (getattr(user, "is_superuser", False)
-                             or getattr(user, "is_staff", False)):
+    if user is not None and can_use_admin(user):
         return False
 
     ua = request.META.get("HTTP_USER_AGENT", "")

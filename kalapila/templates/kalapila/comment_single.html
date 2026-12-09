@@ -36,7 +36,7 @@
                     {% endif %}
 
                     {% if user.is_authenticated %}
-                        {% if user == comment.user or user.is_staff or user.is_superuser %}
+                        {% if user == comment.user or perms.kalapila.delete_comment %}
                             <button class="comment-action-btn delete-comment-btn" data-url="{% url 'kalapila:delete_comment' comment.id %}">
                                 <i class="far fa-trash-alt"></i> {% translate "ഒഴിവാക്കുക" %}
                             </button>

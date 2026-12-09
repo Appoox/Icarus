@@ -337,7 +337,46 @@ def _split_full_name(cleaned_data):
     cleaned_data['last_name'] = parts[1] if len(parts) > 1 else ""
 
 
-class CustomWagtailUserCreationForm(UserCreationForm):
+class RolesLimitMixin:
+    """
+    The Roles tab of Settings -> Users, limited to what the person editing may
+    hand out (access_control): only superusers see the Administrator box, and
+    a group manager sees only the groups they may change — the person's other
+    groups are kept as they are.  Superusers see everything, as before.
+    """
+
+    def _limit_roles(self, for_user):
+        from django.contrib.auth.models import Group
+
+        from access_control.state import board_role_for, can_manage_groups, editable_groups
+
+        self._kept_groups = []
+        if for_user is None or (for_user.is_superuser and for_user.is_active):
+            return
+
+        if 'is_superuser' in self.fields:
+            # Disabled, so the posted value is ignored; the template hides it.
+            self.fields['is_superuser'].disabled = True
+
+        groups = self.fields.get('groups')
+        if groups is None:
+            return
+        if not can_manage_groups(for_user):
+            groups.disabled = True
+            return
+        # Board-role groups follow the editorial board, not this screen.
+        allowed = [g.pk for g in editable_groups(for_user) if not board_role_for(g)]
+        groups.queryset = Group.objects.filter(pk__in=allowed).order_by('name')
+        groups.help_text = _("നിങ്ങൾക്ക് മാറ്റാൻ അനുവാദമുള്ള ഗ്രൂപ്പുകൾ മാത്രമേ കാണിക്കുന്നുള്ളൂ.")
+        if self.instance.pk:
+            self._kept_groups = list(self.instance.groups.exclude(pk__in=allowed))
+
+    def clean_groups(self):
+        chosen = list(self.cleaned_data.get('groups') or [])
+        return chosen + [g for g in getattr(self, '_kept_groups', []) if g not in chosen]
+
+
+class CustomWagtailUserCreationForm(RolesLimitMixin, UserCreationForm):
     """
     Wagtail's "Add user" form for ReaderUser.
 
@@ -361,8 +400,9 @@ class CustomWagtailUserCreationForm(UserCreationForm):
             'phone_number_hash', 'name', 'email', 'is_active',
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, for_user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self._limit_roles(for_user)
         from allauth.account.adapter import get_adapter
 
         # Same field (and normalisation to E.164) as the public signup form,
@@ -415,7 +455,7 @@ class CustomWagtailUserCreationForm(UserCreationForm):
         return user
 
 
-class CustomWagtailUserEditForm(UserEditForm):
+class CustomWagtailUserEditForm(RolesLimitMixin, UserEditForm):
     """
     Custom implementation of Wagtail's User Editing form to safely bridge 
     properties, optional values, and dynamic multi-part names.
@@ -447,8 +487,12 @@ class CustomWagtailUserEditForm(UserEditForm):
             'pincode',
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, for_user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self._limit_roles(for_user)
+        if 'is_superuser' in self.fields and self.fields['is_superuser'].disabled:
+            # Wagtail's edit page only shows the box if the field exists.
+            del self.fields['is_superuser']
         
         if 'phone_number_hash' in self.fields:
             self.fields['phone_number_hash'].widget = forms.HiddenInput()

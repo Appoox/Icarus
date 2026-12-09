@@ -3902,3 +3902,387 @@ msgstr ""
 #: Icarus/templates/themes/print/trial_unavailable.html
 msgid "ട്രയൽ"
 msgstr "Trial"
+
+
+# ── Settings -> Groups, Access overview (access_control) ──
+#: access_control/abilities.py
+msgid "പേജുകൾ"
+msgstr "Pages"
+
+#: access_control/abilities.py
+msgid "ചിത്രങ്ങളും ഡോക്യുമെന്റുകളും"
+msgstr "Images and documents"
+
+#: access_control/abilities.py
+msgid "വായനക്കാരും പ്രതികരണങ്ങളും"
+msgstr "Readers and responses"
+
+#: access_control/abilities.py
+msgid "സൈറ്റ് ക്രമീകരണം"
+msgstr "Site setup"
+
+#: access_control/abilities.py
+msgid "റിപ്പോർട്ടുകൾ"
+msgstr "Reports"
+
+#: access_control/abilities.py
+msgid "അഡ്മിനിസ്ട്രേഷൻ"
+msgstr "Administration"
+
+#: access_control/abilities.py
+msgid "അഡ്മിനിൽ പ്രവേശിക്കാം"
+msgstr "Sign in to the admin"
+
+#: access_control/abilities.py
+msgid "ഇതില്ലാതെ ഈ പേജിലെ മറ്റൊന്നിനും ഫലമുണ്ടാകില്ല."
+msgstr "Without this, nothing else on this page has any effect."
+
+#: access_control/abilities.py
+msgid "ഹോംപേജ് ക്രമീകരിക്കാം"
+msgstr "Arrange the homepage"
+
+#: access_control/abilities.py
+msgid "ഹോംപേജ് ലേഔട്ട് തുറക്കാം. മറ്റ് പേജുകൾ എഡിറ്റ് ചെയ്യാൻ ഇത് പോരാ."
+msgstr "Opens Homepage Layout. It doesn't let them edit any other page."
+
+#: access_control/abilities.py
+msgid "ശേഖരങ്ങൾ ഉണ്ടാക്കാം, എഡിറ്റ് ചെയ്യാം"
+msgstr "Create and edit collections"
+
+#: access_control/abilities.py
+msgid "ചിത്രങ്ങളും ഡോക്യുമെന്റുകളും സൂക്ഷിക്കുന്ന ഫോൾഡറുകളാണ് ശേഖരങ്ങൾ."
+msgstr "Collections are the folders images and documents are kept in."
+
+#: access_control/abilities.py
+msgid "വിഷയങ്ങളും വാല്യങ്ങളും"
+msgstr "Topics and volumes"
+
+#: access_control/abilities.py
+msgid "ആർക്കൈവ് ലക്കങ്ങൾ"
+msgstr "Archive issues"
+
+#: access_control/abilities.py
+msgid "ആർക്കൈവ് തിരയലിലെ പഴയ ലക്കങ്ങൾ."
+msgstr "The old issues listed in Archive Search."
+
+#: access_control/abilities.py
+msgid "പത്രാധിപസമിതിയും ചരിത്രവും"
+msgstr "Editorial board and history"
+
+#: access_control/abilities.py
+msgid ""
+"സമിതിയിൽ വരുത്തുന്ന മാറ്റം ആർക്ക് സ്റ്റാഫ് പദവി ലഭിക്കുമെന്നും ആരൊക്കെ എഡിറ്റർ, അസോസിയേറ്റ് "
+"എഡിറ്റർ, മാനേജിംഗ് എഡിറ്റർ, ബോർഡ് മെമ്പർ ഗ്രൂപ്പുകളിൽ ചേരുമെന്നും തീരുമാനിക്കും."
+msgstr "Changing the board decides who becomes staff and who joins the Editor, Associate Editor, Managing Editor and Board Member groups."
+
+#: access_control/abilities.py
+msgid "അഭിപ്രായങ്ങൾ മോഡറേറ്റ് ചെയ്യാം"
+msgstr "Moderate comments"
+
+#: access_control/abilities.py
+msgid "അഭിപ്രായ മോഡറേഷൻ ക്രമീകരണങ്ങൾ"
+msgstr "Comment moderation settings"
+
+#: access_control/abilities.py
+msgid "പോസ്റ്റ്ബോക്സ്"
+msgstr "Postbox"
+
+#: access_control/abilities.py
+msgid "വായനക്കാരുടെ പ്രതികരണ സന്ദേശങ്ങൾ."
+msgstr "Readers' feedback messages."
+
+#: access_control/abilities.py
+msgid "വായനക്കാരുടെ അക്കൗണ്ടുകൾ"
+msgstr "Reader accounts"
+
+#: access_control/abilities.py
+msgid "എല്ലാ വായനക്കാരുടെയും വ്യക്തിഗത വിവരങ്ങൾ കാണാനും മാറ്റാനും കഴിയും."
+msgstr "Lets them see and change every reader's personal details."
+
+#: access_control/abilities.py
+msgid "വായനക്കാരുടെ പേയ്‌മെന്റ് രേഖകൾ."
+msgstr "Readers' payment records."
+
+#: access_control/abilities.py
+msgid "വായനക്കാരുടെ വരിസംഖ്യ രേഖകൾ."
+msgstr "Readers' subscription records."
+
+#: access_control/abilities.py
+msgid "ഹെഡറും ഫൂട്ടറും"
+msgstr "Header and footer"
+
+#: access_control/abilities.py
+msgid "സൈറ്റ് തീം"
+msgstr "Site theme"
+
+#: access_control/abilities.py
+msgid "ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ"
+msgstr "Contact settings"
+
+#: access_control/abilities.py
+msgid "റീഡയറക്ടുകൾ"
+msgstr "Redirects"
+
+#: access_control/abilities.py
+msgid "സൈറ്റുകളും ഡൊമെയ്‌നുകളും"
+msgstr "Sites and domains"
+
+#: access_control/abilities.py
+msgid "ഇവിടെ തെറ്റായ മാറ്റം വരുത്തിയാൽ വെബ്സൈറ്റ് ലഭ്യമല്ലാതാകാം."
+msgstr "A wrong change here can take the website offline."
+
+#: access_control/abilities.py
+msgid "അംഗീകാര പ്രക്രിയകൾ"
+msgstr "Approval workflows"
+
+#: access_control/abilities.py
+msgid "പ്രസിദ്ധീകരിക്കുന്നതിന് മുമ്പ് ആരാണ് പേജ് അംഗീകരിക്കേണ്ടത് എന്നത്."
+msgstr "Who has to approve a page before it is published."
+
+#: access_control/abilities.py
+msgid "വായനക്കാരുടെ വ്യക്തിഗത വിവരങ്ങൾ ഇതിലുണ്ട്."
+msgstr "Holds readers' personal data."
+
+#: access_control/abilities.py
+msgid "ബാക്കപ്പുകൾ"
+msgstr "Backups"
+
+#: access_control/abilities.py
+msgid "എല്ലാ വായനക്കാരുടെയും വ്യക്തിഗത വിവരങ്ങൾ ബാക്കപ്പുകളിലുണ്ട്."
+msgstr "Backups hold every reader's personal data."
+
+#: access_control/abilities.py
+msgid "റിമോട്ട് വർക്കർ ഓൺ/ഓഫ്"
+msgstr "Remote worker on/off"
+
+#: access_control/abilities.py
+msgid "വർക്കറുടെ API കീകൾ സൂപ്പർയൂസർമാർക്ക് മാത്രം."
+msgstr "The worker's API keys stay with superusers."
+
+#: access_control/abilities.py
+msgid "ഗ്രൂപ്പുകൾ കൈകാര്യം ചെയ്യാം"
+msgstr "Manage groups"
+
+#: access_control/abilities.py
+msgid ""
+"സ്വന്തമായി ചെയ്യാനാകുന്ന കാര്യങ്ങൾ മാത്രം ഉൾപ്പെടുത്തി ഗ്രൂപ്പുകൾ ഉണ്ടാക്കാനും ആളുകളെ ചേർക്കാനും "
+"കഴിയും. സൂപ്പർയൂസർമാർക്ക് മാത്രമേ ഇത് നൽകാനാകൂ."
+msgstr "They can create groups and add people, but only with things they can do themselves. Only superusers can give this."
+
+#: access_control/abilities.py
+msgid "സ്വന്തം കരട് എഴുതാം"
+msgstr "Write own drafts"
+
+#: access_control/abilities.py
+msgid "എല്ലാം എഡിറ്റ് ചെയ്യാം"
+msgstr "Edit all"
+
+#: access_control/abilities.py
+msgid "എഡിറ്റ് ചെയ്ത് പ്രസിദ്ധീകരിക്കാം"
+msgstr "Edit and publish"
+
+#: access_control/abilities.py
+msgid "പേജുകൾ ലോക്ക്/അൺലോക്ക് ചെയ്യാം"
+msgstr "Lock and unlock pages"
+
+#: access_control/abilities.py
+msgid "മറ്റുള്ളവർ ലോക്ക് ചെയ്ത പേജുകൾ അൺലോക്ക് ചെയ്യുന്നതും ഉൾപ്പെടെ."
+msgstr "Includes unlocking pages someone else locked."
+
+#: access_control/abilities.py
+msgid "ഒരു പേജും അതിനുള്ളിലെ എല്ലാം ഒന്നിച്ച് ഇല്ലാതാക്കാം"
+msgstr "Delete a page with everything inside it"
+
+#: access_control/abilities.py
+msgid "മുഴുവൻ സൈറ്റ്"
+msgstr "Whole site"
+
+#: access_control/abilities.py
+msgid "ലേഖനങ്ങളും ലക്കങ്ങളും ലേഖകരും ഉൾപ്പെടെ എല്ലാ പേജുകളും."
+msgstr "Every page, including articles, issues and authors."
+
+#: access_control/abilities.py
+msgid ""
+"\"മുഴുവൻ സൈറ്റ്\" താഴെയുള്ള എല്ലാ വിഭാഗങ്ങൾക്കും ബാധകമാണ്; ഓരോ വിഭാഗത്തിലും അതിൽ കൂടുതൽ "
+"മാത്രമേ നൽകാനാകൂ."
+msgstr "\"Whole site\" applies to every section below; a section can only add to it."
+
+#: access_control/abilities.py
+msgid "പേജുകളിൽ ഉപയോഗിക്കാം"
+msgstr "Use in pages"
+
+#: access_control/abilities.py
+msgid "അപ്‌ലോഡ് ചെയ്യാം, സ്വന്തമായവ എഡിറ്റ് ചെയ്യാം"
+msgstr "Upload and edit own"
+
+#: access_control/abilities.py
+msgid "എല്ലാം കൈകാര്യം ചെയ്യാം"
+msgstr "Manage all"
+
+#: access_control/abilities.py
+msgid "ചിത്രങ്ങൾ"
+msgstr "Images"
+
+#: access_control/abilities.py
+msgid "ഡോക്യുമെന്റുകൾ"
+msgstr "Documents"
+
+#: access_control/abilities.py
+msgid "എല്ലാ സൈറ്റുകളും"
+msgstr "All sites"
+
+#: access_control/abilities.py
+msgid "ഈ സൈറ്റുകൾ മാത്രം:"
+msgstr "Only these sites:"
+
+#: access_control/abilities.py
+msgid "എല്ലാ ശേഖരങ്ങളും"
+msgstr "All collections"
+
+#: access_control/abilities.py
+msgid "ഈ ശേഖരങ്ങൾ മാത്രം:"
+msgstr "Only these collections:"
+
+#: access_control/abilities.py access_control/templates/access_control/includes/row.html
+msgid "ഭാഗികം"
+msgstr "Partly on"
+
+#: access_control/abilities.py access_control/templates/access_control/includes/row.html access_control/templates/access_control/overview.html
+msgid "ജാഗ്രത"
+msgstr "Sensitive"
+
+#: access_control/forms.py
+msgid "ഇത് നിങ്ങൾക്കില്ലാത്തതിനാൽ മാറ്റാനാവില്ല."
+msgstr "You don't have this yourself, so you can't change it."
+
+#: access_control/forms.py
+msgid "\"ഗ്രൂപ്പുകൾ കൈകാര്യം ചെയ്യാം\" നൽകാൻ സൂപ്പർയൂസർമാർക്ക് മാത്രമേ കഴിയൂ."
+msgstr "Only superusers can give \"Manage groups\"."
+
+#: access_control/forms.py
+msgid "നിങ്ങൾക്ക് സ്വയം ചെയ്യാനാകുന്നത് മാത്രമേ നൽകാനാകൂ."
+msgstr "You can only give what you can do yourself."
+
+#: access_control/forms.py
+msgid "ഈ പേര് ഒരു സമിതി പദവിയുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നതിനാൽ മാറ്റാനാവില്ല."
+msgstr "This name links the group to a board role, so it can't be changed."
+
+#: access_control/forms.py access_control/views.py
+msgid "ഗ്രൂപ്പിന്റെ പേര്"
+msgstr "Group name"
+
+#: access_control/templates/access_control/group_form.html
+msgid "ഈ ഗ്രൂപ്പിലെ അംഗങ്ങൾക്ക് ചെയ്യാവുന്നത്:"
+msgstr "Members of this group can:"
+
+#: access_control/templates/access_control/group_form.html
+msgid "ഇതുവരെ ഒന്നുമില്ല. താഴെ നിന്ന് തിരഞ്ഞെടുക്കുക."
+msgstr "Nothing yet. Switch things on below."
+
+#: access_control/templates/access_control/group_form.html access_control/views.py
+msgid "വിപുലം: ഓരോ അനുമതിയും പ്രത്യേകം"
+msgstr "Advanced: individual permissions (superusers only)"
+
+#: access_control/templates/access_control/group_form.html
+msgid ""
+"മുകളിലെ പട്ടികയിൽ ഇല്ലാത്ത സാഹചര്യങ്ങൾക്ക്. ഇവിടെ മാറ്റം വരുത്തിയാൽ മുകളിലുള്ളവ \"ഭാഗികം\" "
+"എന്ന് കാണിച്ചേക്കാം."
+msgstr "For cases the list above doesn't cover. Changes here can make items above show as \"Partly on\"."
+
+#: access_control/templates/access_control/group_form.html
+msgid "ഓരോ അനുമതിയും തുറക്കുക"
+msgstr "Open individual permissions"
+
+#: access_control/templates/access_control/group_form.html
+msgid "ചെയ്യാവുന്നത്"
+msgstr "What they can do"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ആദ്യം ഗ്രൂപ്പ് സേവ് ചെയ്യുക, പിന്നീട് ആളുകളെ ചേർക്കാം."
+msgstr "Save the group first, then you can add people."
+
+#: access_control/templates/access_control/includes/members.html
+#, fuzzy, python-format
+msgid ""
+"അംഗങ്ങളെ നിലവിലെ പത്രാധിപസമിതിയിൽ നിന്ന് (%(role)s) സ്വയം ചേർക്കുന്നു. മാറ്റങ്ങൾ "
+"പത്രാധിപസമിതി പേജിൽ വരുത്തുക."
+msgstr "Members come from the current editorial board (%(role)s). Change them on the Editorial board page."
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ഒരാളെ ചേർക്കുന്നതും നീക്കുന്നതും ഉടൻ പ്രാബല്യത്തിൽ വരും."
+msgstr "Adding or removing a person takes effect at once."
+
+#: access_control/templates/access_control/includes/members.html
+msgid "നീക്കുക"
+msgstr "Remove"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ഇതുവരെ അംഗങ്ങളില്ല."
+msgstr "No members yet."
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ഒരാളെ ചേർക്കുക"
+msgstr "Add a person"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "പേര് ഉപയോഗിച്ച് തിരയുക"
+msgstr "Search by name"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "തിരയൽ ഫലങ്ങൾ"
+msgstr "Search results"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ചേർക്കുക"
+msgstr "Add"
+
+#: access_control/templates/access_control/includes/members.html
+msgid "ആരെയും കണ്ടെത്തിയില്ല."
+msgstr "No one found."
+
+#: access_control/templates/access_control/overview.html
+msgid "ഓരോ ഗ്രൂപ്പിനും ചെയ്യാവുന്നത്. മാറ്റം വരുത്താൻ ഗ്രൂപ്പിന്റെ പേര് തിരഞ്ഞെടുക്കുക."
+msgstr "What each group can do. Select a group's name to change it."
+
+#: access_control/templates/access_control/overview.html
+msgid "ഉണ്ട്"
+msgstr "Yes"
+
+#: access_control/values.py
+#, fuzzy, python-format
+msgid "%(total)s സൈറ്റുകളിൽ %(count)s എണ്ണം"
+msgstr "%(count)s of %(total)s sites"
+
+#: access_control/views.py
+msgid "നിങ്ങൾ അംഗമായ ഗ്രൂപ്പ് മാറ്റാനാവില്ല."
+msgstr "You can't change a group you're in."
+
+#: access_control/views.py
+msgid "നിങ്ങൾക്ക് ചെയ്യാനാകാത്ത കാര്യങ്ങൾ ഈ ഗ്രൂപ്പിനുള്ളതിനാൽ കാണാൻ മാത്രമേ കഴിയൂ."
+msgstr "This group can do things you can't, so you can only view it."
+
+#: access_control/views.py
+msgid "പുതിയ ഗ്രൂപ്പ്"
+msgstr "New group"
+
+#: access_control/views.py
+#, fuzzy, python-format
+msgid "%(name)s, %(group)s ഗ്രൂപ്പിൽ ചേർന്നു."
+msgstr "%(name)s was added to %(group)s."
+
+#: access_control/views.py
+#, fuzzy, python-format
+msgid "%(name)s, %(group)s ഗ്രൂപ്പിൽ നിന്ന് നീക്കി."
+msgstr "%(name)s was removed from %(group)s."
+
+#: access_control/views.py access_control/wagtail_hooks.py
+msgid "പ്രവേശന അവലോകനം"
+msgstr "Access overview"
+
+#: reader/forms.py
+msgid "നിങ്ങൾക്ക് മാറ്റാൻ അനുവാദമുള്ള ഗ്രൂപ്പുകൾ മാത്രമേ കാണിക്കുന്നുള്ളൂ."
+msgstr "Only groups you're allowed to change are listed."
+
+#: access_control/abilities.py
+msgid "വരിസംഖ്യയില്ലാതെ മുഴുവൻ ആർക്കൈവും വായിക്കാം"
+msgstr "Read the full archive without a subscription"

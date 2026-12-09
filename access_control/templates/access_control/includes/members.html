@@ -1,0 +1,78 @@
+{% load i18n wagtailadmin_tags %}
+{% comment %}
+    The Members panel.  Each button is its own small form, outside the main
+    group form, so adding or removing a person takes effect at once.
+{% endcomment %}
+<div class="ac-members">
+    <h2 class="w-sr-only">{% trans "അംഗങ്ങൾ" %}</h2>
+
+    {% if not object.pk %}
+        <p class="ac-help">{% trans "ആദ്യം ഗ്രൂപ്പ് സേവ് ചെയ്യുക, പിന്നീട് ആളുകളെ ചേർക്കാം." %}</p>
+    {% else %}
+        {% if board_role %}
+            <p class="help-block help-info ac-notice">
+                {% icon name="info-circle" %}
+                {% blocktrans trimmed with role=board_role %}അംഗങ്ങളെ നിലവിലെ പത്രാധിപസമിതിയിൽ നിന്ന് ({{ role }}) സ്വയം ചേർക്കുന്നു. മാറ്റങ്ങൾ പത്രാധിപസമിതി പേജിൽ വരുത്തുക.{% endblocktrans %}
+            </p>
+        {% endif %}
+
+        {% if members_can_change %}
+            <p class="ac-help ac-members__note">{% trans "ഒരാളെ ചേർക്കുന്നതും നീക്കുന്നതും ഉടൻ പ്രാബല്യത്തിൽ വരും." %}</p>
+        {% endif %}
+
+        {% if members %}
+            <ul class="ac-member-list">
+                {% for member in members %}
+                    <li class="ac-member">
+                        <span class="ac-member__name">{{ member.name }}</span>
+                        {% if members_can_change %}
+                            <form method="post" action="{{ members_url }}" class="ac-member__form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove">
+                                <input type="hidden" name="user" value="{{ member.user.pk }}">
+                                <button type="submit" class="button button-small button-secondary no">
+                                    {% trans "നീക്കുക" %}<span class="w-sr-only">: {{ member.name }}</span>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="ac-help">{% trans "ഇതുവരെ അംഗങ്ങളില്ല." %}</p>
+        {% endif %}
+
+        {% if members_can_change %}
+            <h3 class="ac-members__subheading">{% trans "ഒരാളെ ചേർക്കുക" %}</h3>
+            <form method="get" action="#tab-members" class="ac-find" role="search">
+                <label for="ac-find-input" class="ac-label">{% trans "പേര് ഉപയോഗിച്ച് തിരയുക" %}</label>
+                <div class="ac-find__row">
+                    <input type="search" id="ac-find-input" name="find" value="{{ find_query }}" autocomplete="off">
+                    <button type="submit" class="button">{% trans "തിരയുക" %}</button>
+                </div>
+            </form>
+
+            {% if find_results is not None %}
+                {% if find_results %}
+                    <ul class="ac-member-list" aria-label="{% trans 'തിരയൽ ഫലങ്ങൾ' %}">
+                        {% for result in find_results %}
+                            <li class="ac-member">
+                                <span class="ac-member__name">{{ result.name }}</span>
+                                <form method="post" action="{{ members_url }}" class="ac-member__form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="add">
+                                    <input type="hidden" name="user" value="{{ result.user.pk }}">
+                                    <button type="submit" class="button button-small">
+                                        {% trans "ചേർക്കുക" %}<span class="w-sr-only">: {{ result.name }}</span>
+                                    </button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="ac-help" role="status">{% trans "ആരെയും കണ്ടെത്തിയില്ല." %}</p>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</div>

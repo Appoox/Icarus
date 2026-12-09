@@ -48,28 +48,24 @@ from articles.wagtail_widgets import ColorPickerBlock
 from home import layout as home_layout
 from home.blocks import HOMEPAGE_BLOCKS
 from home.models import HomePage
+from home.permissions import can_arrange_homepage
 
 
 # ── Access ──────────────────────────────────────────────────────────────
 
 def _get_page_or_403(request):
     """
-    Resolve the homepage and check the user may edit it.
+    Resolve the homepage and check the user may arrange it.
 
-    Deliberately uses Wagtail's own page permissions rather than the
-    ad-hoc `is_staff or groups__name__in=[…]` checks used by the audit-log
-    and analytics views in this app.  Layout editing is page editing, so it
-    should follow the same rules — and be configurable from Wagtail's
-    Groups UI like everything else, instead of from a hardcoded list of
-    group names.
+    Opening the layout and saving it as a draft needs the "Arrange the
+    homepage" ability (Settings -> Groups); it doesn't need, or give, the
+    right to edit other pages.  Publishing still needs Wagtail's own
+    permission to publish the homepage (the returned `perms`).
     """
     page = HomePage.objects.live().first() or HomePage.objects.first()
-    if page is None:
+    if page is None or not can_arrange_homepage(request.user):
         return None, None
-    perms = page.permissions_for_user(request.user)
-    if not perms.can_edit():
-        return None, None
-    return page, perms
+    return page, page.permissions_for_user(request.user)
 
 
 # ── Block field introspection ───────────────────────────────────────────

@@ -391,9 +391,11 @@ def sync_editorial_staff():
         'Board Member'), this function owns its membership: entitled
         users are added, everyone else is removed. Create the group and
         attach permissions to give that role powers; no group of that
-        name → the role carries no permissions. Groups are never
-        auto-created. To grant editor-like permissions to a non-board
-        user, use a differently named group.
+        name → the role carries no permissions. This function never
+        creates the groups (access_control migration 0004 created any
+        that were missing, to give them "Read the full archive").  To
+        grant editor-like permissions to a non-board user, use a
+        differently named group.
     """
     from django.contrib.auth.models import Group
 

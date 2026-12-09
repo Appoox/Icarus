@@ -21,6 +21,7 @@ from wagtail.documents.blocks import DocumentChooserBlock
 from wagtail.contrib.table_block.blocks import TableBlock
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from .wagtail_widgets import ColorPickerBlock
+from home.permissions import can_read_full_archive
 from home.theme import ThemedTemplateMixin
 
 from hitcount.models import HitCountMixin, HitCount
@@ -700,8 +701,8 @@ class Article(ThemedTemplateMixin, RoutablePageMixin, Page, HitCountMixin):
         if request.user.is_authenticated:
             reader = request.user
 
-        # 2. Admin Exemption
-        if request.user.is_superuser or request.user.is_staff:
+        # 2. "Read the full archive without a subscription" (and superusers)
+        if can_read_full_archive(request.user):
             show_paywall = False
 
         # 2b. Verified search crawler → full body, without touching the session

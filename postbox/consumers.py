@@ -1,17 +1,21 @@
 import json
+from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+
+from home.permissions import can_handle_postbox
 
 
 class PostboxAdminNotificationConsumer(AsyncWebsocketConsumer):
     """
-    Pushes real-time postbox notification toasts to staff members.
+    Pushes real-time postbox notification toasts to whoever handles the
+    postbox ("Postbox" in Settings -> Groups, and superusers).
     Mirrors AdminNotificationConsumer in kalapila but uses a separate
     channel group so the two systems don't cross-contaminate.
     """
 
     async def connect(self):
         user = self.scope["user"]
-        if user.is_authenticated and user.is_staff:
+        if await database_sync_to_async(can_handle_postbox)(user):
             self.group_name = "admin_postbox_notifications"
             await self.channel_layer.group_add(
                 self.group_name,

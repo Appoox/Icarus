@@ -137,7 +137,7 @@
   </section>
 
   {% if not page.is_current_issue and page.PDF_file %}
-  {% if request.user.is_staff or request.user.is_superuser or request.user.is_subscribed %}
+  {% if request.user.is_subscribed or perms.access_control.read_full_archive %}
   <div class="pt-issue-pdf">
     <a href="{{ page.url }}pdf/" class="pt-btn pt-btn--outline" target="_blank" rel="noopener noreferrer">
       <i class="fas fa-file-arrow-down" aria-hidden="true"></i> {% translate "PDF ഡൗൺലോഡ് ചെയ്യാം" %}

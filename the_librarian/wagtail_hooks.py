@@ -443,15 +443,8 @@ class ArchiveIssueViewSet(SnippetViewSet):
     list_filter   = ["year", "volume"]
     search_fields = ["title", "description"]
     ordering      = ["-year", "-month", "-issue_number"]
-
-    def user_can_create(self, user):
-        return user.is_active and user.is_staff
-
-    def user_can_edit_obj(self, user, obj):
-        return user.is_active and user.is_staff
-
-    def user_can_delete_obj(self, user, obj):
-        return user.is_active and user.is_staff
+    # Who may add, edit or delete these follows "Archive issues" in
+    # Settings -> Groups (Wagtail's model permissions).
 
 
 register_snippet(ArchiveIssueViewSet)

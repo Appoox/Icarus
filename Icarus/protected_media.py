@@ -24,6 +24,7 @@ from django.http import HttpResponse
 
 from Icarus.access import may_read_archive
 from home import trial
+from home.permissions import can_handle_postbox
 from postbox.models import Postbox
 
 logger = logging.getLogger(__name__)
@@ -120,7 +121,8 @@ def postbox_authz(request):
     """
     Caddy forward_auth endpoint for /media/postbox_images/*.
 
-    Access policy: staff member OR the user who submitted the feedback that
+    Access policy: whoever handles the postbox ("Postbox" in Settings -> Groups,
+    and superusers) OR the user who submitted the feedback that
     contains this image (ownership check via DB).
     """
     # 1. Require authentication
@@ -145,11 +147,12 @@ def postbox_authz(request):
     if not target_path.is_file():
         return HttpResponse(status=404)
 
-    # 3. Staff can see any feedback image
-    if request.user.is_staff or request.user.is_superuser:
+    # 3. Whoever handles the postbox ("Postbox" in Settings -> Groups) can see
+    #    any feedback image.
+    if can_handle_postbox(request.user):
         return HttpResponse(status=200)
 
-    # 4. Non-staff: require ownership — the image must be linked to a Postbox
+    # 4. Everyone else: require ownership — the image must be linked to a Postbox
     #    record that belongs to this user.
     rel_path = target_path.relative_to(Path(settings.MEDIA_ROOT))
     db_path = str(rel_path)  # e.g. "postbox_images/abc.jpg"

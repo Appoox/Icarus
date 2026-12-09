@@ -1,0 +1,63 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+{% comment %}
+    Settings -> Access overview: what each group can do, side by side.
+    Read-only; each group's name opens its screen.
+{% endcomment %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'access_control/group_editor.css' %}">
+{% endblock %}
+
+{% block main_content %}
+    <p class="ac-section-help">{% trans "ഓരോ ഗ്രൂപ്പിനും ചെയ്യാവുന്നത്. മാറ്റം വരുത്താൻ ഗ്രൂപ്പിന്റെ പേര് തിരഞ്ഞെടുക്കുക." %}</p>
+
+    {% if groups %}
+        <div class="ac-overview">
+            <table class="listing ac-overview__table">
+                <caption class="w-sr-only">{{ page_title }}</caption>
+                <thead>
+                    <tr>
+                        <td></td>
+                        {% for item in groups %}
+                            <th scope="col"><a href="{{ item.url }}">{{ item.group.name }}</a></th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">{% trans "അംഗങ്ങൾ" %}</th>
+                        {% for item in groups %}<td>{{ item.member_count }}</td>{% endfor %}
+                    </tr>
+                    {% for section in sections %}
+                        {% if section.label %}
+                            <tr class="ac-overview__section">
+                                <th scope="colgroup" colspan="{{ groups|length|add:1 }}">{{ section.label }}</th>
+                            </tr>
+                        {% endif %}
+                        {% for row in section.rows %}
+                            <tr>
+                                <th scope="row">
+                                    {{ row.label }}
+                                    {% if row.sensitive %}<span class="ac-badge ac-badge--sensitive">{% trans "ജാഗ്രത" %}</span>{% endif %}
+                                </th>
+                                {% for cell in row.cells %}
+                                    <td>
+                                        {% if cell == "on" %}
+                                            {% icon name="check" classname="ac-tick" %}<span class="w-sr-only">{% trans "ഉണ്ട്" %}</span>
+                                        {% elif cell %}
+                                            {{ cell }}
+                                        {% else %}
+                                            <span aria-hidden="true" class="ac-off">—</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

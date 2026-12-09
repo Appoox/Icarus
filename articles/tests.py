@@ -13,7 +13,7 @@ from issue.models import Issue, IssueIndexPage, Volume
 from home.models import HomePage
 
 User = get_user_model()
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, Permission
 
 class MockSession(dict):
     session_key = "test_session_key"
@@ -413,8 +413,11 @@ class ArticleRoutablePdfTests(TestCase):
         self.article.body = [('paragraph', '<p>ശാസ്ത്രഗതി: പ്രൊഫ. ടി.പി.കുഞ്ഞിക്കണ്ണന്‍ എഴുതുന്നു.</p>')]
         self.article.save()
         staff = User.objects.create_user(
-            phone_number="+913333333333", name="Staff", password="password123", is_staff=True,
+            phone_number="+913333333333", name="Archive reader", password="password123",
         )
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="access_control", codename="read_full_archive",
+        ))
         request = self.factory.get(self.article.url + "pdf/")
         request.user = staff
         request.session = MockSession()
@@ -438,8 +441,11 @@ class ArticleRoutablePdfTests(TestCase):
         self.article.body = [('paragraph', '<p>' + ' '.join([sentence] * 12) + '</p>')]
         self.article.save()
         staff = User.objects.create_user(
-            phone_number="+913333333334", name="Staff", password="password123", is_staff=True,
+            phone_number="+913333333334", name="Archive reader", password="password123",
         )
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="access_control", codename="read_full_archive",
+        ))
         request = self.factory.get(self.article.url + "pdf/?lang=en")
         request.user = staff
         request.session = MockSession()

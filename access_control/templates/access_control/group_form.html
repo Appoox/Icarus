@@ -1,0 +1,107 @@
+{% extends "wagtailadmin/generic/form.html" %}
+{% load i18n static wagtailadmin_tags %}
+{% comment %}
+    Settings -> Groups, in plain-language abilities (access_control/forms.py).
+    Text is Malayalam in the template and translated to English in
+    locale/en/LC_MESSAGES/django.po.
+{% endcomment %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'access_control/group_editor.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'access_control/group_editor.js' %}" defer></script>
+{% endblock %}
+
+{% block before_form %}
+    {% if refusal %}
+        <div class="nice-padding">
+            <p class="help-block help-warning ac-notice" role="status">
+                {% icon name="lock" %}
+                {{ refusal }}
+            </p>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block form_content %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+    {% if form.non_field_errors %}
+        <div class="help-block help-critical ac-notice" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+
+    {% panel id="name" heading=form.name.label id_for_label=form.name.id_for_label is_required=True %}
+        {% formattedfield field=form.name show_label=False %}
+    {% endpanel %}
+
+    {% if object.pk %}
+        <section class="ac-summary" aria-labelledby="ac-summary-heading">
+            <h2 id="ac-summary-heading" class="ac-summary__heading">{% trans "ഈ ഗ്രൂപ്പിലെ അംഗങ്ങൾക്ക് ചെയ്യാവുന്നത്:" %}</h2>
+            {% if form.summary %}
+                <ul class="ac-summary__list">
+                    {% for line in form.summary %}<li>{{ line }}</li>{% endfor %}
+                </ul>
+            {% else %}
+                <p>{% trans "ഇതുവരെ ഒന്നുമില്ല. താഴെ നിന്ന് തിരഞ്ഞെടുക്കുക." %}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <div class="ac-main-switch">
+        {% include "access_control/includes/row.html" with row=form.main_row %}
+    </div>
+
+    {% for section in form.sections %}
+        {% panel id="ac-"|add:section.key heading=section.label %}
+            {% if section.help %}<p class="ac-section-help">{{ section.help }}</p>{% endif %}
+            <div class="ac-rows">
+                {% for row in section.rows %}
+                    {% include "access_control/includes/row.html" %}
+                {% endfor %}
+            </div>
+        {% endpanel %}
+    {% endfor %}
+
+    {% if advanced_url %}
+        <details class="ac-advanced">
+            <summary>{% trans "വിപുലം: ഓരോ അനുമതിയും പ്രത്യേകം" %}</summary>
+            <p>{% trans 'മുകളിലെ പട്ടികയിൽ ഇല്ലാത്ത സാഹചര്യങ്ങൾക്ക്. ഇവിടെ മാറ്റം വരുത്തിയാൽ മുകളിലുള്ളവ "ഭാഗികം" എന്ന് കാണിച്ചേക്കാം.' %}</p>
+            <a class="button button-secondary" href="{{ advanced_url }}">{% trans "ഓരോ അനുമതിയും തുറക്കുക" %}</a>
+        </details>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}
+    {% if not refusal %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block main_content %}
+    {% comment %}
+        Two tabs: what the group can do (the form, with its Save bar) and its
+        members (each change there is saved at once, so it has no Save bar).
+    {% endcomment %}
+    <div class="w-tabs" data-controller="w-tabs" data-action="popstate@window->w-tabs#select" data-w-tabs-use-location-value="true">
+        <div class="w-tabs__wrapper">
+            <div role="tablist" class="w-tabs__list" data-action="keydown.right->w-tabs#selectNext keydown.left->w-tabs#selectPrevious keydown.home->w-tabs#selectFirst keydown.end->w-tabs#selectLast">
+                {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id="abilities" title=_("ചെയ്യാവുന്നത്") %}
+                {% fragment as members_title %}{% trans "അംഗങ്ങൾ" %}{% if object.pk %} ({{ members|length }}){% endif %}{% endfragment %}
+                {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id="members" title=members_title %}
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <section id="tab-abilities" class="w-tabs__panel" role="tabpanel" hidden aria-labelledby="tab-label-abilities" data-w-tabs-target="panel" data-action="w-focus:focus->w-tabs#selectInside">
+                {{ block.super }}
+            </section>
+            <section id="tab-members" class="w-tabs__panel" role="tabpanel" hidden aria-labelledby="tab-label-members" data-w-tabs-target="panel" data-action="w-focus:focus->w-tabs#selectInside">
+                {% include "access_control/includes/members.html" %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

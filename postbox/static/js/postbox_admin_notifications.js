@@ -177,7 +177,11 @@
             };
         }
 
-        connect();
+        /* Only people who handle the postbox get these alerts. For anyone
+           else the server refuses the connection, so don't keep retrying. */
+        fetch('/postbox/admin/notifications/')
+            .then(function (r) { if (r.status !== 403) { connect(); } })
+            .catch(function () { connect(); });
     });
 
 }());

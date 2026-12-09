@@ -99,8 +99,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Extract credentials from global wrapper and card attributes
         const currentUserId = commentsWrapper.getAttribute("data-current-user-id");
-        const isStaff = commentsWrapper.getAttribute("data-is-staff") === "true";
-        const isSuperuser = commentsWrapper.getAttribute("data-is-superuser") === "true";
+        // "Moderate comments" in Settings -> Groups (superusers too).
+        const canDeleteAny = commentsWrapper.getAttribute("data-can-delete-any") === "true";
         const authorId = commentCard.getAttribute("data-author-id");
         const commentId = commentCard.getAttribute("data-comment-id");
 
@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const isAuthor = (currentUserId === authorId);
-        const canDelete = isAuthor || isStaff || isSuperuser;
+        const canDelete = isAuthor || canDeleteAny;
 
         // Correct Delete button presence matching actual permissions
         if (canDelete) {

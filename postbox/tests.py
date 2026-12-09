@@ -125,8 +125,8 @@ class PostboxViewTests(TestCase):
 
 class PostboxAdminViewTests(TestCase):
     """
-    The Wagtail snippet viewset for Postbox: staff-only access, filtering,
-    and saving review notes.
+    The Wagtail snippet viewset for Postbox: access through the "Postbox"
+    ability, filtering, and saving review notes.
     """
     def setUp(self):
         from django.contrib.auth.models import Permission
@@ -192,8 +192,10 @@ class PostboxNotificationToggleTests(TestCase):
 
         from .models import PostboxNotificationPreference
 
-        staff = User.objects.create_user(phone_number='+919000000010', name='Staff', is_staff=True)
-        staff.user_permissions.add(Permission.objects.get(codename='access_admin'))
+        staff = User.objects.create_user(phone_number='+919000000010', name='Staff')
+        staff.user_permissions.add(*Permission.objects.filter(
+            codename__in=['access_admin', 'change_postbox'],
+        ))
         self.client.force_login(staff)
         url = reverse('toggle_postbox_notifications')
 

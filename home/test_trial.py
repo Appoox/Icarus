@@ -237,12 +237,27 @@ class TrialModeTests(SiteTreeMixin, TestCase):
 
     # ── Editors ──────────────────────────────────────────────────────────
 
-    def test_staff_see_everything(self):
+    def login_admin_user(self, **extra):
+        """Someone who may sign in to the admin, and nothing else."""
+        user = self.login(**extra)
+        user.user_permissions.add(Permission.objects.get(codename='access_admin'))
+        return user
+
+    def test_admin_users_see_everything(self):
         self.turn_on()
-        self.login(is_staff=True)
+        user = self.login_admin_user()
+        # Trial mode lets them past; the archive gate still wants the
+        # archive ability (or a subscription) for the scan itself.
+        user.user_permissions.add(Permission.objects.get(codename='read_full_archive'))
         self.assertOpens(self.other_issue.url)
         self.assertOpens(self.other_article.url)
         self.assertOpens(reverse('the_librarian:magazine_viewer', args=[self.scan(2025, 9).pk]))
+
+    def test_staff_status_alone_is_not_enough(self):
+        self.turn_on()
+        self.login(is_staff=True)
+        self.assertUnavailable(self.other_issue.url)
+        self.assertUnavailable(self.other_article.url)
 
     def test_admin_users_without_staff_flag_are_editors(self):
         self.turn_on()
@@ -290,9 +305,9 @@ class TrialModeTests(SiteTreeMixin, TestCase):
             response, reverse('wagtailsettings:edit', args=['home', 'trialmodesettings', self.site.pk]),
         )
 
-    def test_staff_without_settings_permission_get_no_settings_link(self):
+    def test_admin_users_without_settings_permission_get_no_settings_link(self):
         self.turn_on()
-        self.login(is_staff=True)
+        self.login_admin_user()
         response = self.assertOpens(self.issue.url)
         self.assertContains(response, 'എഡിറ്ററായതിനാൽ')
         self.assertNotContains(response, 'trialmodesettings')

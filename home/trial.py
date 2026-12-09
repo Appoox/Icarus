@@ -26,9 +26,9 @@ issue is listed, but opening it gives the "not available" page.
 Everyone, editors included, sees a banner saying the site is on trial
 (includes/trial_banner.html); editors also see what readers can open.
 
-Editors are superusers, staff (which includes the current editorial
-board, see literati.sync_editorial_staff) and anyone who may use the
-Wagtail admin.
+Editors are superusers and anyone who may sign in to the Wagtail admin
+("Sign in to the admin" in Settings -> Groups).  Staff status alone is
+not enough.
 
 The gate has three parts: the before_serve_page hook in
 home/wagtail_hooks.py (issue and article pages), TrialModeMiddleware
@@ -64,7 +64,7 @@ def is_editor(user):
     """May see everything while trial mode is on."""
     if not getattr(user, 'is_authenticated', False) or not user.is_active:
         return False
-    return bool(user.is_superuser or user.is_staff or user.has_perm(EDITOR_PERMISSION))
+    return bool(user.is_superuser or user.has_perm(EDITOR_PERMISSION))
 
 
 def get_settings(request):

@@ -2,16 +2,19 @@ import json
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import get_user_model
 from django.template.loader import render_to_string
 from django.core.mail import send_mail
 from django.conf import settings
 from wagtail.models import Page, Site
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from home.permissions import (
+    COMMENT_MODERATION_PERMISSION,
+    can_delete_any_comment,
+    can_moderate_comments,
+    users_with_permission,
+)
 from .models import Comment, CommentReport, CommentSettings, DashboardNotification, CommentNotificationPreference, UserNotification
-
-User = get_user_model()
 
 
 def _display_name(user):
@@ -20,11 +23,14 @@ def _display_name(user):
 
 
 def _notification_recipients():
-    """Staff who haven't muted comment notifications."""
+    """
+    People who moderate comments ("Moderate comments" in Settings -> Groups,
+    and superusers) and haven't muted comment notifications.
+    """
     opted_out_ids = CommentNotificationPreference.objects.filter(
         receive_notifications=False
     ).values_list('user_id', flat=True)
-    return User.objects.filter(is_staff=True).exclude(id__in=opted_out_ids)
+    return users_with_permission(COMMENT_MODERATION_PERMISSION).exclude(id__in=opted_out_ids)
 
 
 def _push_dashboard_notifications(recipients, comment, message):
@@ -186,8 +192,9 @@ def delete_comment(request, pk):
 
     comment = get_object_or_404(Comment, pk=pk)
     
-    # Check permissions: only author or staff can delete
-    if request.user != comment.user and not (request.user.is_staff or request.user.is_superuser):
+    # Only the author, or someone who may delete any comment ("Moderate
+    # comments" in Settings -> Groups), can delete it.
+    if request.user != comment.user and not can_delete_any_comment(request.user):
         return JsonResponse({
             "status": "error",
             "message": "You do not have permission to delete this comment."
@@ -274,7 +281,7 @@ def report_comment(request, pk):
     })
 
 def admin_notifications(request):
-    if not request.user.is_authenticated or not request.user.is_staff:
+    if not can_moderate_comments(request.user):
         return HttpResponseForbidden("Access Denied.")
 
     notifications = DashboardNotification.objects.filter(
@@ -305,7 +312,7 @@ def admin_notifications(request):
 
 @login_required
 def mark_notification_read(request, pk):
-    if not request.user.is_staff:
+    if not can_moderate_comments(request.user):
         return HttpResponseForbidden("Access Denied.")
         
     if request.method != 'POST':

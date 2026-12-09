@@ -1,0 +1,100 @@
+{% load i18n wagtailadmin_tags %}
+{% comment %}
+    One line of the group screen.  row.kind is "toggle" (tick-box), "scoped"
+    (off / everywhere / only some sites or collections), "page" (a page
+    section's level plus its extras) or "media" (images / documents level and
+    collections).
+{% endcomment %}
+{% fragment as badges %}{% if row.sensitive %}<span class="ac-badge ac-badge--sensitive">{% trans "ജാഗ്രത" %}</span>{% endif %}{% if row.partial %}<span class="ac-badge ac-badge--partial">{% trans "ഭാഗികം" %}</span>{% endif %}{% endfragment %}
+{% fragment as help_id %}{{ row.field.auto_id }}-help{% endfragment %}
+{% fragment as help %}{% if row.help or row.reason %}<p class="ac-help" id="{{ help_id }}">{% if row.help %}{{ row.help }}{% endif %}{% if row.reason %} <span class="ac-reason">{% icon name="lock" classname="ac-reason__icon" %}{{ row.reason }}</span>{% endif %}</p>{% endif %}{% endfragment %}
+
+<div class="ac-row ac-row--{{ row.kind }}{% if row.field.field.disabled %} ac-row--disabled{% endif %}{% if row.sensitive %} ac-row--sensitive{% endif %}">
+    {% if row.kind == "toggle" %}
+        <div class="ac-toggle">
+            <input type="checkbox"
+                   name="{{ row.field.html_name }}"
+                   id="{{ row.field.auto_id }}"
+                   {% if row.field.value %}checked{% endif %}
+                   {% if row.field.field.disabled %}disabled{% endif %}
+                   {% if row.help or row.reason %}aria-describedby="{{ help_id }}"{% endif %}
+                   {% if row.partial %}data-ac-partial data-ac-touched="{{ row.touched.auto_id }}"{% endif %}>
+            <div class="ac-toggle__text">
+                <label for="{{ row.field.auto_id }}" class="ac-label">{{ row.label }}{{ badges }}</label>
+                {{ help }}
+            </div>
+        </div>
+        {% if row.partial %}{{ row.touched }}{% endif %}
+
+    {% elif row.kind == "scoped" %}
+        <fieldset class="ac-fieldset"{% if row.help or row.reason %} aria-describedby="{{ help_id }}"{% endif %}>
+            <legend class="ac-label">{{ row.label }}{{ badges }}</legend>
+            {{ help }}
+            <div class="ac-choices" data-ac-scope="{{ row.field.html_name }}">
+                {% for radio in row.field %}
+                    <div class="ac-choice">{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+                {% endfor %}
+            </div>
+            {% if row.targets %}
+                <div class="ac-targets" data-ac-targets="{{ row.field.html_name }}" data-ac-show-when="some">
+                    {% for box in row.targets %}
+                        <div class="ac-choice">{{ box.tag }} <label for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </fieldset>
+
+    {% elif row.kind == "page" %}
+        <div class="ac-page">
+            <div class="ac-page__head">
+                <label for="{{ row.field.auto_id }}" class="ac-label">
+                    {{ row.label }}{% if row.kind_label and row.kind_label != row.label %} <span class="ac-kind">{{ row.kind_label }}</span>{% endif %}{{ badges }}
+                </label>
+                {{ help }}
+            </div>
+            <div class="ac-page__level">{{ row.field }}</div>
+            <div class="ac-page__extras" data-ac-extras-for="{{ row.field.auto_id }}">
+                {% for extra in row.extra_fields %}
+                    <div class="ac-toggle ac-toggle--small">
+                        <input type="checkbox"
+                               name="{{ extra.field.html_name }}"
+                               id="{{ extra.field.auto_id }}"
+                               {% if extra.field.value %}checked{% endif %}
+                               {% if extra.field.field.disabled %}disabled{% endif %}
+                               {% if extra.help %}aria-describedby="{{ extra.field.auto_id }}-help"{% endif %}
+                               {% if extra.partial %}data-ac-partial data-ac-touched="{{ extra.touched.auto_id }}"{% endif %}>
+                        <div class="ac-toggle__text">
+                            <label for="{{ extra.field.auto_id }}">{{ extra.label }}{% if extra.partial %}<span class="ac-badge ac-badge--partial">{% trans "ഭാഗികം" %}</span>{% endif %}</label>
+                            {% if extra.help %}<p class="ac-help" id="{{ extra.field.auto_id }}-help">{{ extra.help }}</p>{% endif %}
+                        </div>
+                        {% if extra.partial %}{{ extra.touched }}{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% elif row.kind == "media" %}
+        <div class="ac-page">
+            <div class="ac-page__head">
+                <label for="{{ row.field.auto_id }}" class="ac-label">{{ row.label }}{{ badges }}</label>
+                {{ help }}
+            </div>
+            <div class="ac-page__level">{{ row.field }}</div>
+            {% if row.scope %}
+                <fieldset class="ac-fieldset ac-fieldset--inner">
+                    <legend class="w-sr-only">{{ row.label }}</legend>
+                    <div class="ac-choices" data-ac-scope="{{ row.scope.html_name }}">
+                        {% for radio in row.scope %}
+                            <div class="ac-choice">{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+                        {% endfor %}
+                    </div>
+                    <div class="ac-targets" data-ac-targets="{{ row.scope.html_name }}" data-ac-show-when="some">
+                        {% for box in row.targets %}
+                            <div class="ac-choice">{{ box.tag }} <label for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

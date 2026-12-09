@@ -76,7 +76,7 @@ jobs:
       - name: Migrations are up to date
         run: >
           python manage.py makemigrations --check --dry-run
-          home articles literati issue reader kalapila postbox the_librarian backups
+          home articles literati issue reader kalapila postbox the_librarian backups access_control
 
       - name: Production settings pass Django's deploy checklist
         env:

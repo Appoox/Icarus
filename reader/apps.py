@@ -26,3 +26,5 @@ class ReaderConfig(AppConfig):
 
 class CustomWagtailUsersAppConfig(WagtailUsersAppConfig):
     user_viewset = "reader.viewsets.ReaderUserViewSet"
+    # Settings -> Groups in plain-language abilities (access_control/views.py).
+    group_viewset = "access_control.views.AccessGroupViewSet"

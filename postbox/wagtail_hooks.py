@@ -11,6 +11,7 @@ from wagtail import hooks
 from wagtail.admin.widgets import HeaderButton
 from wagtail.snippets.views.snippets import SnippetViewSet, IndexView
 
+from home.permissions import can_handle_postbox
 from .models import Postbox, PostboxNotificationPreference
 
 
@@ -48,7 +49,7 @@ class PostboxIndexView(IndexView):
 
     def get_header_buttons(self):
         buttons = super().get_header_buttons()
-        if self.request.user.is_authenticated:
+        if can_handle_postbox(self.request.user):
             pref, _ = PostboxNotificationPreference.objects.get_or_create(
                 user=self.request.user
             )
@@ -96,7 +97,7 @@ class PostboxSnippetViewSet(SnippetViewSet):
 
 @require_POST
 def toggle_postbox_notifications_view(request):
-    if not (request.user.is_authenticated and request.user.is_staff):
+    if not can_handle_postbox(request.user):
         return redirect('/admin/')
     pref, _ = PostboxNotificationPreference.objects.get_or_create(
         user=request.user

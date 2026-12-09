@@ -185,7 +185,9 @@ class ArchiveAccessTests(TestCase):
     """
     Every librarian route that serves archive content (PDFs, page images,
     page counts, viewers) follows the same rule as Caddy's forward_auth:
-    subscribers, staff and superusers only. They used to need only a login.
+    subscribers, anyone with "Read the full archive without a subscription"
+    (Settings -> Groups) and superusers only. They used to need only a login.
+    Staff status alone no longer opens them.
     """
 
     ROUTES = [
@@ -208,7 +210,15 @@ class ArchiveAccessTests(TestCase):
         self.reader = User.objects.create_user(phone_number="+918800220001", name="Free Reader")
         self.subscriber = User.objects.create_user(phone_number="+918800220002", name="Subscriber")
         self.subscriber.activate_subscription("1_month")
-        self.staff = User.objects.create_user(phone_number="+918800220003", name="Staff", is_staff=True)
+        from django.contrib.auth.models import Permission
+
+        self.archive_reader = User.objects.create_user(phone_number="+918800220003", name="Archive reader")
+        self.archive_reader.user_permissions.add(Permission.objects.get(
+            content_type__app_label="access_control", codename="read_full_archive",
+        ))
+        self.staff_only = User.objects.create_user(
+            phone_number="+918800220004", name="Staff only", is_staff=True,
+        )
 
     def _get_all(self):
         return [(name, self.client.get(reverse(name, args=args))) for name, args in self.ROUTES]
@@ -226,8 +236,14 @@ class ArchiveAccessTests(TestCase):
                 # Refused before the lookup, so it doesn't reveal what exists.
                 self.assertEqual(response.status_code, 403)
 
-    def test_subscribers_and_staff_get_through(self):
-        for user in (self.subscriber, self.staff):
+    def test_staff_status_alone_is_refused(self):
+        self.client.force_login(self.staff_only)
+        for name, response in self._get_all():
+            with self.subTest(route=name):
+                self.assertEqual(response.status_code, 403)
+
+    def test_subscribers_and_archive_readers_get_through(self):
+        for user in (self.subscriber, self.archive_reader):
             self.client.force_login(user)
             for name, response in self._get_all():
                 with self.subTest(user=user.name, route=name):
@@ -261,8 +277,12 @@ class ArchiveAccessTests(TestCase):
 
         self.assertFalse(may_read_archive(self.reader))
         self.assertTrue(may_read_archive(self.subscriber))
-        self.assertTrue(may_read_archive(self.staff))
-        for user, expected in ((self.reader, 403), (self.subscriber, 400)):
+        self.assertTrue(may_read_archive(self.archive_reader))
+        self.assertFalse(may_read_archive(self.staff_only))
+        for user, expected in (
+            (self.reader, 403), (self.staff_only, 403),
+            (self.subscriber, 400), (self.archive_reader, 400),
+        ):
             self.client.force_login(user)
             # 400 = authorised, but no X-Forwarded-Uri (Caddy always sends one)
             self.assertEqual(self.client.get("/internal/archive-authz").status_code, expected)

@@ -11,6 +11,12 @@
         li:has(input[name="username"]) {
             display: none !important;
         }
+        {% if form.is_superuser.field.disabled %}
+        /* Only superusers can make someone a superuser. */
+        li:has(input[name="is_superuser"]) {
+            display: none !important;
+        }
+        {% endif %}
     </style>
 {% endblock extra_css %}
 

@@ -518,7 +518,7 @@
   {% if crawler_full_access %}</div>{% endif %}
   {% endif %}
 
-  {% if request.user.is_staff or request.user.is_superuser or request.user.is_subscribed %}
+  {% if request.user.is_subscribed or perms.access_control.read_full_archive %}
   <div class="article-pdf-download-wrapper">
       <a href="{{ page.url }}pdf/" class="article-pdf-download-btn" target="_blank" rel="noopener noreferrer" title="{% translate 'PDF ഡൗൺലോഡ്' %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

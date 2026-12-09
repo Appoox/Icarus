@@ -212,11 +212,27 @@ class ThemeSwitchTests(SiteTreeMixin, TestCase):
         self.build_site()
         self.factory = RequestFactory()
 
-    def request(self, path='/', user=None):
-        request = self.factory.get(path)
+    def request(self, path='/', user=None, **extra):
+        request = self.factory.get(path, **extra)
         SessionMiddleware(lambda r: None).process_request(request)
         request.user = user or AnonymousUser()
         return request
+
+    def theme_editor(self, phone, site):
+        """Someone given "Site theme" for `site` only (Settings -> Groups)."""
+        from django.contrib.auth.models import Group, Permission
+        from wagtail.models import GroupSitePermission
+
+        group = Group.objects.create(name='Theme desk %s' % phone)
+        GroupSitePermission.objects.create(
+            group=group, site=site,
+            permission=Permission.objects.get(
+                content_type__app_label='home', codename='change_sitethemesettings',
+            ),
+        )
+        user = User.objects.create_user(phone_number=phone, name='Theme editor', password='x')
+        user.groups.add(group)
+        return user
 
     def test_classic_is_the_default(self):
         self.assertEqual(theme.get_theme(self.request()), theme.THEME_CLASSIC)
@@ -225,8 +241,8 @@ class ThemeSwitchTests(SiteTreeMixin, TestCase):
         self.use_theme(theme.THEME_PRINT)
         self.assertEqual(theme.get_theme(self.request()), theme.THEME_PRINT)
 
-    def test_staff_can_preview_without_switching_the_site(self):
-        staff = User.objects.create_user(phone_number='+918800000001', name='Staff', password='x', is_staff=True)
+    def test_theme_editors_can_preview_without_switching_the_site(self):
+        staff = self.theme_editor('+918800000001', self.site)
         request = self.request('/?theme_preview=print', user=staff)
         self.assertEqual(theme.get_theme(request), theme.THEME_PRINT)
         self.assertTrue(theme.is_previewing(request))
@@ -240,6 +256,25 @@ class ThemeSwitchTests(SiteTreeMixin, TestCase):
         stop = self.request('/?theme_preview=off', user=staff)
         stop.session = request.session
         self.assertEqual(theme.get_theme(stop), theme.THEME_CLASSIC)
+
+    def test_staff_status_alone_cannot_preview(self):
+        staff = User.objects.create_user(phone_number='+918800000011', name='Staff', password='x', is_staff=True)
+        request = self.request('/?theme_preview=print', user=staff)
+        self.assertEqual(theme.get_theme(request), theme.THEME_CLASSIC)
+        self.assertFalse(theme.is_previewing(request))
+
+    def test_theme_on_another_site_does_not_allow_preview_here(self):
+        other = Site.objects.create(hostname='other.example', port=80, root_page=self.site.root_page)
+        editor = self.theme_editor('+918800000012', other)
+        here = self.request('/?theme_preview=print', user=editor)
+        self.assertEqual(theme.get_theme(here), theme.THEME_CLASSIC)
+        there = self.request('/?theme_preview=print', user=editor, HTTP_HOST='other.example')
+        self.assertEqual(theme.get_theme(there), theme.THEME_PRINT)
+
+    def test_superusers_can_preview(self):
+        admin = User.objects.create_superuser(phone_number='+918800000013', name='Admin', password='x')
+        request = self.request('/?theme_preview=print', user=admin)
+        self.assertEqual(theme.get_theme(request), theme.THEME_PRINT)
 
     def test_readers_cannot_preview(self):
         request = self.request('/?theme_preview=print')
@@ -303,8 +338,18 @@ class PrintThemePageTests(SiteTreeMixin, TestCase):
         content = self.client.get(self.feature.url).content.decode()
         self.assertNotIn('article-pdf-download-btn', content)
 
-        staff = User.objects.create_user(phone_number='+918800000004', name='Staff', password='x', is_staff=True)
+        # Staff status alone doesn't give the PDF.
+        staff = User.objects.create_user(phone_number='+918800000014', name='Staff', password='x', is_staff=True)
         self.client.force_login(staff)
+        self.assertNotIn('article-pdf-download-btn', self.client.get(self.feature.url).content.decode())
+
+        from django.contrib.auth.models import Permission
+
+        reader = User.objects.create_user(phone_number='+918800000004', name='Archive reader', password='x')
+        reader.user_permissions.add(Permission.objects.get(
+            content_type__app_label='access_control', codename='read_full_archive',
+        ))
+        self.client.force_login(reader)
         content = self.client.get(self.feature.url).content.decode()
         # One by the share icons, one at the end of the article.
         self.assertEqual(content.count('article-pdf-download-btn'), 2)
