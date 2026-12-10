@@ -4286,3 +4286,17 @@ msgstr "Only groups you're allowed to change are listed."
 #: access_control/abilities.py
 msgid "വരിസംഖ്യയില്ലാതെ മുഴുവൻ ആർക്കൈവും വായിക്കാം"
 msgstr "Read the full archive without a subscription"
+
+#: access_control/abilities.py
+#, python-format
+msgid "%(level)s (മുഴുവൻ സൈറ്റിൽ നിന്ന്)"
+msgstr "%(level)s (from Whole site)"
+
+#: access_control/abilities.py
+#, python-format
+msgid "(%(name)s-ൽ ഉൾപ്പെടുന്നു)"
+msgstr "(included in %(name)s)"
+
+#: access_control/abilities.py
+msgid "(ആവശ്യമാണ്)"
+msgstr "(needed)"

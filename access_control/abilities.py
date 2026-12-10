@@ -335,4 +335,11 @@ ONLY_THESE_SITES = _("ഈ സൈറ്റുകൾ മാത്രം:")
 ALL_COLLECTIONS = _("എല്ലാ ശേഖരങ്ങളും")
 ONLY_THESE_COLLECTIONS = _("ഈ ശേഖരങ്ങൾ മാത്രം:")
 PARTLY_ON = _("ഭാഗികം")
+# What a page section gets from its site's "Whole site" row, e.g.
+# "Edit all (from Whole site)".  %(level)s is a level or an extra.
+FROM_WHOLE_SITE = _("%(level)s (മുഴുവൻ സൈറ്റിൽ നിന്ന്)")
+# A collection ticked because a collection above it is: "(included in X)".
+INCLUDED_IN = _("(%(name)s-ൽ ഉൾപ്പെടുന്നു)")
+# "Sign in to the admin", ticked because something else on the screen is.
+NEEDED = _("(ആവശ്യമാണ്)")
 SENSITIVE = _("ജാഗ്രത")

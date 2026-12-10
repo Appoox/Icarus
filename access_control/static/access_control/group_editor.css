@@ -182,6 +182,42 @@
     display: none;
 }
 
+/* Collections: one per line, each indented under the one it sits in. */
+.ac-targets[data-ac-tree] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+}
+
+.ac-choice[data-ac-depth="1"] { margin-inline-start: 1.5rem; }
+.ac-choice[data-ac-depth="2"] { margin-inline-start: 3rem; }
+.ac-choice[data-ac-depth="3"] { margin-inline-start: 4.5rem; }
+.ac-choice[data-ac-depth="4"] { margin-inline-start: 6rem; }
+.ac-choice[data-ac-depth="5"] { margin-inline-start: 7.5rem; }
+.ac-choice[data-ac-depth="6"] { margin-inline-start: 9rem; }
+
+/*
+ * Given by something above ("Edit all (from Whole site)", "(included in X)",
+ * "(needed)"): greyed out, with a note saying where it comes from.
+ */
+.ac-note {
+    color: var(--w-color-text-meta);
+    font-weight: 400;
+}
+
+.ac-note[hidden] {
+    display: none;
+}
+
+.ac-choice input:disabled + label,
+.ac-toggle input:disabled + .ac-toggle__text label {
+    color: var(--w-color-text-meta);
+}
+
+.ac-page__level select.ac-given {
+    color: var(--w-color-text-meta);
+}
+
 .ac-page {
     display: grid;
     grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 24rem);
@@ -311,6 +347,11 @@
     height: 1.1rem;
     /* A theme colour, so the tick stays clear in dark mode too. */
     color: var(--w-color-text-label);
+}
+
+/* What a section gets from its site's "Whole site" row. */
+.ac-given-cell {
+    color: var(--w-color-text-meta);
 }
 
 .ac-off {

@@ -1,0 +1,18 @@
+{% comment %}
+    The "Only these sites / collections" tick-boxes of a row, shown while
+    "Only these…" is chosen.  Collection lists (row.tree) are indented, and a
+    collection inside a ticked one shows ticked and greyed out, "(included in
+    X)": group_editor.js keeps that up to date and row.given says which were
+    greyed out when the form was sent.
+{% endcomment %}
+<div class="ac-targets"
+     data-ac-targets="{{ scope_name }}" data-ac-show-when="some"
+     {% if row.tree %}data-ac-tree data-ac-included-in="{{ row.included_in }}" data-ac-given-field="{{ row.given.auto_id }}"{% endif %}>
+    {% for box in row.targets %}
+        <div class="ac-choice"{% if row.tree %} data-ac-depth="{{ box.data.depth }}"{% endif %}>
+            {{ box.tag }}
+            <label for="{{ box.id_for_label }}">{{ box.choice_label }}{% if row.tree %} <span class="ac-note" data-ac-note{% if not box.data.given %} hidden{% endif %}>{{ box.data.note }}</span>{% endif %}</label>
+        </div>
+    {% endfor %}
+</div>
+{% if row.tree %}{{ row.given }}{% endif %}

@@ -46,6 +46,8 @@
                                     <td>
                                         {% if cell == "on" %}
                                             {% icon name="check" classname="ac-tick" %}<span class="w-sr-only">{% trans "ഉണ്ട്" %}</span>
+                                        {% elif cell.parts %}
+                                            {% for text, given in cell.parts %}{% if given %}<span class="ac-given-cell">{{ text }}</span>{% else %}{{ text }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}
                                         {% elif cell %}
                                             {{ cell }}
                                         {% else %}

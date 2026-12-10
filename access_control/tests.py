@@ -213,7 +213,10 @@ class GroupEditorTests(AccessFixture):
         self.assertIn("ab__topics_volumes__touched", form.fields)
 
         self.save_as(self.superuser, group)  # untouched: kept as it is
-        self.assertEqual(self.state(group).global_perms, {"issue.add_topic"})
+        # (and, since the group can do something, it gets Sign in with it)
+        self.assertEqual(
+            self.state(group).global_perms, {"issue.add_topic", "wagtailadmin.access_admin"}
+        )
 
         self.save_as(self.superuser, group, ab__topics_volumes="on", ab__topics_volumes__touched="1")
         self.assertTrue(set(ability_perms("topics_volumes")) <= self.state(group).global_perms)

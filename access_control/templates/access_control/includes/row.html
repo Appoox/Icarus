@@ -15,32 +15,30 @@
             <input type="checkbox"
                    name="{{ row.field.html_name }}"
                    id="{{ row.field.auto_id }}"
-                   {% if row.field.value %}checked{% endif %}
-                   {% if row.field.field.disabled %}disabled{% endif %}
+                   {% if row.field.value or row.needed %}checked{% endif %}
+                   {% if row.field.field.disabled or row.needed %}disabled{% endif %}
                    {% if row.help or row.reason %}aria-describedby="{{ help_id }}"{% endif %}
+                   {% if row.is_main %}data-ac-main data-ac-own="{{ row.field.initial|yesno:'1,0' }}" data-ac-given-field="{{ row.given.auto_id }}"{% if row.needed %} data-ac-given{% endif %}{% else %}data-ac-grants{% endif %}
                    {% if row.partial %}data-ac-partial data-ac-touched="{{ row.touched.auto_id }}"{% endif %}>
             <div class="ac-toggle__text">
-                <label for="{{ row.field.auto_id }}" class="ac-label">{{ row.label }}{{ badges }}</label>
+                <label for="{{ row.field.auto_id }}" class="ac-label">{{ row.label }}{% if row.is_main %} <span class="ac-note" data-ac-note{% if not row.needed %} hidden{% endif %}>{{ row.needed_note }}</span>{% endif %}{{ badges }}</label>
                 {{ help }}
             </div>
         </div>
         {% if row.partial %}{{ row.touched }}{% endif %}
+        {% if row.is_main %}{{ row.given }}{% endif %}
 
     {% elif row.kind == "scoped" %}
         <fieldset class="ac-fieldset"{% if row.help or row.reason %} aria-describedby="{{ help_id }}"{% endif %}>
             <legend class="ac-label">{{ row.label }}{{ badges }}</legend>
             {{ help }}
-            <div class="ac-choices" data-ac-scope="{{ row.field.html_name }}">
+            <div class="ac-choices" data-ac-scope="{{ row.field.html_name }}" data-ac-grants>
                 {% for radio in row.field %}
                     <div class="ac-choice">{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
                 {% endfor %}
             </div>
             {% if row.targets %}
-                <div class="ac-targets" data-ac-targets="{{ row.field.html_name }}" data-ac-show-when="some">
-                    {% for box in row.targets %}
-                        <div class="ac-choice">{{ box.tag }} <label for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>
-                    {% endfor %}
-                </div>
+                {% include "access_control/includes/targets.html" with scope_name=row.field.html_name %}
             {% endif %}
         </fieldset>
 
@@ -59,15 +57,18 @@
                         <input type="checkbox"
                                name="{{ extra.field.html_name }}"
                                id="{{ extra.field.auto_id }}"
-                               {% if extra.field.value %}checked{% endif %}
-                               {% if extra.field.field.disabled %}disabled{% endif %}
+                               {% if extra.field.value or extra.given %}checked{% endif %}
+                               {% if extra.field.field.disabled or extra.given %}disabled{% endif %}
                                {% if extra.help %}aria-describedby="{{ extra.field.auto_id }}-help"{% endif %}
+                               data-ac-grants
+                               {% if extra.inherits %}data-ac-inherits-extra="{{ extra.inherits }}" data-ac-own="{{ extra.own }}" data-ac-given-field="{{ extra.given_field.auto_id }}"{% if extra.given %} data-ac-given{% endif %}{% endif %}
                                {% if extra.partial %}data-ac-partial data-ac-touched="{{ extra.touched.auto_id }}"{% endif %}>
                         <div class="ac-toggle__text">
-                            <label for="{{ extra.field.auto_id }}">{{ extra.label }}{% if extra.partial %}<span class="ac-badge ac-badge--partial">{% trans "ഭാഗികം" %}</span>{% endif %}</label>
+                            <label for="{{ extra.field.auto_id }}">{{ extra.label }}{% if extra.inherits %} <span class="ac-note" data-ac-note{% if not extra.given %} hidden{% endif %}>{{ extra.note }}</span>{% endif %}{% if extra.partial %}<span class="ac-badge ac-badge--partial">{% trans "ഭാഗികം" %}</span>{% endif %}</label>
                             {% if extra.help %}<p class="ac-help" id="{{ extra.field.auto_id }}-help">{{ extra.help }}</p>{% endif %}
                         </div>
                         {% if extra.partial %}{{ extra.touched }}{% endif %}
+                        {% if extra.given_field %}{{ extra.given_field }}{% endif %}
                     </div>
                 {% endfor %}
             </div>
@@ -88,11 +89,7 @@
                             <div class="ac-choice">{{ radio.tag }} <label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
                         {% endfor %}
                     </div>
-                    <div class="ac-targets" data-ac-targets="{{ row.scope.html_name }}" data-ac-show-when="some">
-                        {% for box in row.targets %}
-                            <div class="ac-choice">{{ box.tag }} <label for="{{ box.id_for_label }}">{{ box.choice_label }}</label></div>
-                        {% endfor %}
-                    </div>
+                    {% include "access_control/includes/targets.html" with scope_name=row.scope.html_name %}
                 </fieldset>
             {% endif %}
         </div>
